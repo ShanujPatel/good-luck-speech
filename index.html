@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111111">
+<title>YOU GOT THIS 🎤</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    min-height: 100dvh; background: #111; color: #fff;
+    font-family: Impact, "Anton", "Arial Narrow Bold", "Helvetica Neue", Arial, sans-serif;
+    overflow-x: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background-image: repeating-conic-gradient(from 0deg at 50% 30%, #1b1b1b 0 10deg, #111 10deg 20deg);
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; text-align: center; }
+  .meme {
+    position: relative; background: linear-gradient(160deg, #ffcc00, #ff5e3a 55%, #ff2a68);
+    border: 4px solid #fff; border-radius: 18px; padding: 18px 12px;
+    box-shadow: 0 10px 0 #000, 0 0 40px rgba(255,94,58,.5); overflow: hidden;
+  }
+  .caption {
+    font-size: clamp(30px, 10vw, 46px); line-height: 1.02; text-transform: uppercase; letter-spacing: .5px;
+    color: #fff; -webkit-text-stroke: 2px #000; paint-order: stroke fill;
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+  }
+  .stage { position: relative; height: 190px; margin: 10px 0; }
+  .face { font-size: 130px; line-height: 190px; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+  .shades { position: absolute; left: 50%; top: -80px; font-size: 64px; transform: translateX(-50%); opacity: 0;
+    transition: top .9s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+  .shades.on { top: 52px; opacity: 1; }
+  .mic { position: absolute; right: 8%; bottom: 10px; font-size: 54px; transform: rotate(-20deg); }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-3deg); } }
+  .sub { font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-weight: 800; color: #ffd84d; font-size: 18px; margin: 26px 0 10px; }
+  .meter { background: #222; border: 3px solid #fff; border-radius: 999px; height: 34px; overflow: hidden; position: relative; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, #00e676, #ffea00, #ff1744); transition: width 2.4s cubic-bezier(.2,.8,.2,1); }
+  .meter span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; -webkit-text-stroke: 1px #000; paint-order: stroke fill; }
+  .over9000 { font-size: 15px; margin-top: 6px; color: #ff5e3a; min-height: 20px; font-family: -apple-system, system-ui, sans-serif; font-weight: 800; }
+  .hype { margin: 22px 0 8px; width: 100%; min-height: 64px; font: inherit; font-size: 26px; text-transform: uppercase; color: #000;
+    background: #00e676; border: 4px solid #fff; border-radius: 16px; box-shadow: 0 8px 0 #007a3d; touch-action: manipulation; cursor: pointer; }
+  .hype:active { transform: translateY(6px); box-shadow: 0 2px 0 #007a3d; }
+  .bubble { min-height: 84px; display: grid; place-items: center; font-family: -apple-system, system-ui, sans-serif; font-weight: 900;
+    font-size: 21px; line-height: 1.25; padding: 14px; margin-top: 10px; background: #fff; color: #111; border-radius: 16px; position: relative; }
+  .bubble::before { content: ""; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); border: 12px solid transparent; border-top: 0; border-bottom-color: #fff; }
+  .pop { animation: pop .35s ease; }
+  @keyframes pop { 0% { transform: scale(.85); } 70% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .checklist { text-align: left; margin-top: 26px; background: #1e1e1e; border: 3px dashed #ffd84d; border-radius: 16px; padding: 16px 18px; font-family: -apple-system, system-ui, sans-serif; }
+  .checklist h2 { font-family: Impact, "Arial Narrow Bold", sans-serif; font-weight: normal; font-size: 24px; color: #ffd84d; margin-bottom: 10px; text-transform: uppercase; }
+  .checklist li { list-style: none; font-size: 17px; font-weight: 700; padding: 7px 0; }
+  .footer { margin-top: 28px; font-size: 34px; line-height: 1.05; text-transform: uppercase; -webkit-text-stroke: 2px #000; paint-order: stroke fill; text-shadow: 3px 3px 0 #ff2a68; }
+  .tiny { font-family: -apple-system, system-ui, sans-serif; font-size: 12px; color: #888; margin-top: 12px; }
+  .confetti { position: fixed; top: -40px; font-size: 26px; pointer-events: none; z-index: 10; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110dvh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .face { animation: none; } .confetti { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="meme" aria-label="Good luck meme">
+    <div class="caption">I hope your speech goes well</div>
+    <div class="stage">
+      <div class="face" aria-hidden="true">😎</div>
+      <div class="shades" id="shades" aria-hidden="true">🕶️</div>
+      <div class="mic" aria-hidden="true">🎤</div>
+    </div>
+    <div class="caption">Good luck.<br>You got it.</div>
+  </section>
+
+  <p class="sub">📊 Your speech readiness level:</p>
+  <div class="meter"><div class="fill" id="fill"></div><span id="pct">LOADING…</span></div>
+  <div class="over9000" id="over"></div>
+
+  <button class="hype" id="hype">🔥 Tap for hype 🔥</button>
+  <div class="bubble" id="bubble">Tap the button. Receive confidence. It's science.</div>
+
+  <div class="checklist">
+    <h2>Pre-speech checklist</h2>
+    <ul>
+      <li>✅ Be absolutely awesome</li>
+      <li>✅ Breathe (in, then out, in that order)</li>
+      <li>✅ Picture the crowd as potatoes 🥔</li>
+      <li>✅ Remember: nobody knows your script</li>
+      <li>✅ Drop the mic 🎤⬇️</li>
+    </ul>
+  </div>
+
+  <div class="footer">You got this 💪</div>
+  <p class="tiny">Tap anywhere for confetti 🎉</p>
+</main>
+<script>
+  const lines = [
+    "Main character energy: ACTIVATED 🎬",
+    "The audience isn't ready. You are. 💅",
+    "Stage fright? Never heard of her.",
+    "You're about to absolutely COOK 🍳🔥",
+    "One does not simply... fumble this speech.",
+    "Mic check: 1, 2, LEGENDARY 🎤",
+    "Confidence level: unreasonably high 📈",
+    "Your speech? Chef's kiss. 🤌",
+    "Nervous? That's just your talent warming up.",
+    "Me watching you give that speech: 👁️👄👁️ wow",
+    "Standing ovation pre-booked 👏👏👏",
+    "Not even a little bit worried about you. 😤",
+    "It's giving TED Talk. It's giving keynote.",
+    "Speech goes well: ✅  Everyone impressed: ✅",
+    "You were born for this. Literally. Probably."
+  ];
+  let last = -1;
+  const bubble = document.getElementById('bubble');
+  document.getElementById('hype').addEventListener('click', (e) => {
+    e.stopPropagation();
+    let i;
+    do { i = Math.floor(Math.random() * lines.length); } while (i === last);
+    last = i;
+    bubble.textContent = lines[i];
+    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+    confetti(14);
+  });
+
+  const fill = document.getElementById('fill'), pct = document.getElementById('pct'), over = document.getElementById('over');
+  setTimeout(() => {
+    fill.style.width = '100%';
+    let n = 0;
+    const t = setInterval(() => {
+      n += 3;
+      pct.textContent = Math.min(n, 100) + '%';
+      if (n >= 100) {
+        clearInterval(t);
+        setTimeout(() => { pct.textContent = "IT'S OVER 9000%"; over.textContent = "⚠️ meter broke. you're too ready."; confetti(30); }, 500);
+      }
+    }, 70);
+  }, 600);
+
+  setTimeout(() => document.getElementById('shades').classList.add('on'), 1400);
+
+  const bits = ['🎉','🎤','🔥','💪','⭐','👏','🏆','✨'];
+  function confetti(count) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'confetti';
+      s.textContent = bits[Math.floor(Math.random() * bits.length)];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+      s.style.animationDelay = (Math.random() * 0.4) + 's';
+      document.body.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+    }
+  }
+  document.addEventListener('click', () => confetti(10));
+  window.addEventListener('load', () => confetti(20));
+</script>
+</body>
+</html>
