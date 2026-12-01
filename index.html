@@ -14,9 +14,17 @@
     min-height: 100dvh; background: #111; color: #fff;
     font-family: Impact, "Anton", "Arial Narrow Bold", "Helvetica Neue", Arial, sans-serif;
     overflow-x: hidden;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     background-image: repeating-conic-gradient(from 0deg at 50% 30%, #1b1b1b 0 10deg, #111 10deg 20deg);
   }
+  header { position: sticky; top: 0; z-index: 20; background: rgba(17,17,17,.88);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 2px solid #ffd84d;
+    padding: calc(env(safe-area-inset-top) + 8px) 14px 8px; }
+  header .in { max-width: 480px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header .brand { font-size: 20px; text-transform: uppercase; letter-spacing: .5px; color: #ffd84d; white-space: nowrap; }
+  .mute { font: 800 15px -apple-system, system-ui, sans-serif; color: #111; background: #ffd84d; border: 0; border-radius: 999px;
+    min-height: 40px; padding: 0 14px; touch-action: manipulation; cursor: pointer; white-space: nowrap; }
+  .mute.off { background: #444; color: #fff; }
   main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; text-align: center; }
   .meme {
     position: relative; background: linear-gradient(160deg, #ffcc00, #ff5e3a 55%, #ff2a68);
@@ -93,6 +101,12 @@
 </style>
 </head>
 <body>
+<header>
+  <div class="in">
+    <div class="brand">🎤 Go Kajal!</div>
+    <button class="mute" id="mute" aria-pressed="false">▶️ Play music</button>
+  </div>
+</header>
 <main>
   <section class="meme" aria-label="Good luck meme">
     <div class="caption">I hope your speech goes well</div>
@@ -279,6 +293,79 @@
     }
   }
   document.addEventListener('click', () => confetti(10));
+
+  // ===== Hype music: original beat synthesised with Web Audio (starts on first tap; iOS blocks autoplay) =====
+  let ctx, master, noiseBuf, started = false, muted = false, step = 0, nextTime = 0, timer;
+  const muteBtn = document.getElementById('mute');
+  const BPM = 126, STEP = 60 / BPM / 4;
+  const bassNotes = [55, 43.65, 65.41, 49];                      // A, F, C, G
+  const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
+
+  function initAudio() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    master = ctx.createGain(); master.gain.value = 0.55;
+    master.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function env(g, t, peak, dur) { g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); }
+  function kick(t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    env(g, t, 1, 0.3); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+  }
+  function noise(t, type, freq, peak, dur) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; env(g, t, peak, dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur);
+  }
+  function tone(t, freq, type, peak, dur, cutoff) {
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = cutoff; env(g, t, peak, dur);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + dur);
+  }
+  function playStep(s, t) {
+    const bar = Math.floor(s / 16) % 4, i = s % 16;
+    if (i % 4 === 0) kick(t);
+    if (i === 4 || i === 12) noise(t, 'bandpass', 1500, 0.6, 0.18);                 // clap
+    noise(t, 'highpass', 8000, i % 4 === 2 ? 0.25 : 0.08, 0.05);                    // hats
+    if (i % 4 === 2) tone(t, bassNotes[bar], 'sawtooth', 0.35, STEP * 1.8, 600);     // off-beat bass
+    if (i === 0 || i === 3 || i === 6 || i === 10)
+      chords[bar].forEach(f => tone(t, f, 'square', 0.06, STEP * 1.5, 2200));        // synth stabs
+  }
+  function scheduler() {
+    while (nextTime < ctx.currentTime + 0.12) { playStep(step, nextTime); nextTime += STEP; step++; }
+  }
+  function startMusic() {
+    if (!ctx) initAudio();
+    ctx.resume();
+    if (!started) { started = true; nextTime = ctx.currentTime + 0.05; timer = setInterval(scheduler, 25); }
+    muted = false; master.gain.setTargetAtTime(0.55, ctx.currentTime, 0.02); updateBtn();
+  }
+  function toggleMute() {
+    muted = !muted;
+    master.gain.setTargetAtTime(muted ? 0 : 0.55, ctx.currentTime, 0.02);
+    updateBtn();
+  }
+  function updateBtn() {
+    muteBtn.textContent = muted ? '🔇 Unmute' : '🔊 Mute';
+    muteBtn.classList.toggle('off', muted);
+    muteBtn.setAttribute('aria-pressed', String(muted));
+  }
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!started) startMusic(); else toggleMute();
+  });
+  // First tap anywhere kicks off the music (unless they've muted)
+  const firstTap = (e) => { if (!started && !muteBtn.contains(e.target)) startMusic(); };
+  document.addEventListener('click', firstTap, { capture: true });
+  document.addEventListener('touchend', firstTap, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else ctx.resume();
+  });
   window.addEventListener('load', () => confetti(20));
 </script>
 </body>
